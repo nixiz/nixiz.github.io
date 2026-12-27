@@ -487,16 +487,3 @@ Bu yapıda `masal-edge-agent` ayrı bir güvenlik VM’inde değil, çekirdek ol
 Yazının başındaki örneğe geri dönelim. Televizyonun Gitea’ya bağlanmaya çalıştığını gördük. Peki, bağlantı kurulabilmiş mi? Aralarında herhangi bir veri alışverişi olmuş mu? Televizyon o gece başka hangi cihazlara bağlanmaya çalışmış? Aynı şeyi geçen hafta da yapmış mı?
 
 Tek başına bu bağlantıya bakarak televizyonumun hacklendiğini söyleyemem. Ancak EveBox’ı açtığımda benim de ilk etapta bakacağım şeyler bunlar. MASAL’ı geliştirirken istediğim de bu incelemenin gece saat üçte, paketler henüz silinmemişken yapılabilmesiydi. Böylece sabah kalktığımda hangi IP adresini sorgulamam gerektiğini de sanırım öğrenmiş olurum.
-
-Yazı boyunca mevcut çalışan parçalarla yol haritasını birlikte anlattım; bugünkü durumu kısaca ayırmak gerekirse:
-
-| Durum               | Bileşenler                                                                                                                                                                       |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Şu an çalışıyor** | L0–L3 izleme katmanları, L8 (`triage_agent`, `investigation_master`, `zeek_analyst`, `network_diagnostics`), **Agent Chat**, **TUI/CLI** ve onaylı Proxmox/Cloudflare müdahalesi |
-| **Yol haritasında** | Salt okunur MCP sunucusu, L4–L7 katmanları, *Policy Engine*, bildirim/veto, tam otonom mod ve **`masal-edge-agent`**                                                             |
-
-Gelelim Ubuntu sanal makinemin indirdiği birkaç GB veriye. Bu veriyi Gitea runner mı indirmişti? Elimde sadece Ubuntu’nun IP adresi varsa kaç tane ajan çalıştırırsam çalıştırayım bu soruya cevap veremeyeceğim. Bunun için hem `masal-edge-agent` gibi sunucu içi süreç kanıtına hem de runner’ın o saatte hangi işi çalıştırdığına ve bu işin loglarına bakmam gerekiyor.
-
-Gitea’dan belirli bir saat aralığında çalışan işleri getiren bir fonksiyon yazdığımı düşünelim. `PingHostTool` örneğinde yaptığımız gibi bu fonksiyonu bir `Tool` içerisine alıp `investigation_master` ajanının `tools` listesine ekleyebilirim. Peki, ileride bir de build loglarını inceleyen bir ajan yazarsam?
-
-Sanırım onu hangi listeye ekleyeceğimi artık biliyorsunuz. :)
