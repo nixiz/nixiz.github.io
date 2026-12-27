@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="852" viewBox="0 0 1000 852" role="img" aria-labelledby="title desc">
+  <title id="title">L0’dan L3’e ve L8 vaka incelemesine uzanan paralel akış</title>
+  <desc id="desc">Suricata’nın ürettiği EVE kayıtları EveBox üzerinden üç paralel hatta okunur: L0 sensör sağlığını 30 saniyede bir kontrol edip Monitor ve CLI’ye aktarır; L1 canlı ve 60 saniyelik alarm akışını triyaj ajanına iletir; telemetri toplayıcısı ise 60 saniyede bir flow, DNS, TLS, HTTP ve DHCP verilerini 5 dakikalık ve saatlik özetlere dönüştürür. L2 ve L3 bu özetlerden bulgu üretir. Triyaj, yüksek riskli L2/L3 bulguları veya operatörün elle başlattığı istekler inceleme kuyruğu üzerinden L8’e gider. Doğrulanmış kimlik ve yeterli kanıt varsa müdahale önerisi operatör onayına sunulur.</desc>
+  <defs>
+    <marker id="arr405870" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#405870"/>
+    </marker>
+    <marker id="arr066e68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#066e68"/>
+    </marker>
+    <marker id="arr2457a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#2457a0"/>
+    </marker>
+    <marker id="arr914417" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#914417"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="852" rx="20" fill="#f3f6f9"/>
+
+  <!-- Top bar -->
+  <rect x="24" y="24" width="952" height="64" rx="14" fill="#152f46"/>
+  <text x="500" y="64" font-family="Inter, DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#fff">Suricata  →  EVE kayıtları  →  EveBox</text>
+
+  <!-- Arrows from EveBox -->
+  <g fill="none" stroke="#405870" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr405870)">
+    <path d="M124 88V124"/>
+    <path d="M430 88V124"/>
+    <path d="M810 88V124"/>
+  </g>
+
+  <!-- Row 1: L0, L1, Telemetry -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" text-anchor="middle">
+    <rect x="24" y="126" width="200" height="86" rx="14" fill="#e0f3f0"/>
+    <text x="124" y="161" font-size="21" font-weight="700" fill="#066e68">L0 · 30 sn</text>
+    <text x="124" y="191" font-size="17" fill="#152f46">Sağlık ve paket kaybı</text>
+
+    <rect x="306" y="126" width="248" height="86" rx="14" fill="#e0f3f0"/>
+    <text x="430" y="161" font-size="21" font-weight="700" fill="#066e68">L1 · SSE ve 60 sn</text>
+    <text x="430" y="191" font-size="17" fill="#152f46">Alarm akışı ve tekilleştirme</text>
+
+    <rect x="644" y="126" width="332" height="86" rx="14" fill="#e0f3f0"/>
+    <text x="810" y="161" font-size="20" font-weight="700" fill="#066e68">Telemetri toplayıcısı · 60 sn</text>
+    <text x="810" y="191" font-size="17" fill="#152f46">flow · dns · tls · http · dhcp</text>
+  </g>
+
+  <!-- Row 1 -> Row 2 arrows -->
+  <path d="M124 212V494" fill="none" stroke="#066e68" stroke-width="3" marker-end="url(#arr066e68)"/>
+  <text x="136" y="355" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" fill="#066e68">Durum</text>
+
+  <path d="M430 212V252" fill="none" stroke="#066e68" stroke-width="3" marker-end="url(#arr066e68)"/>
+  <text x="442" y="238" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" fill="#066e68">L1 politikası</text>
+
+  <path d="M810 212V252" fill="none" stroke="#066e68" stroke-width="3" marker-end="url(#arr066e68)"/>
+
+  <!-- Row 2: Triyaj & DB -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" text-anchor="middle">
+    <rect x="306" y="254" width="248" height="82" rx="14" fill="#e4edff"/>
+    <text x="430" y="289" font-size="21" font-weight="700" fill="#2457a0">Triyaj (triage_agent)</text>
+    <text x="430" y="318" font-size="17" fill="#152f46">P1 ve seçilen P2 alarmları</text>
+
+    <rect x="644" y="254" width="332" height="82" rx="14" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="810" y="289" font-size="20" font-weight="700" fill="#152f46">Envanter ve ölçümler</text>
+    <text x="810" y="318" font-size="16" fill="#405870">5 dk ve saatlik özetler (analysis.db)</text>
+  </g>
+
+  <!-- DB -> L2 & L3 -->
+  <g fill="none" stroke="#066e68" stroke-width="3" marker-end="url(#arr066e68)">
+    <path d="M722 336V374"/>
+    <path d="M898 336V374"/>
+  </g>
+
+  <!-- Row 3: L2 & L3 -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" text-anchor="middle">
+    <rect x="644" y="376" width="156" height="84" rx="14" fill="#e0f3f0"/>
+    <text x="722" y="410" font-size="20" font-weight="700" fill="#066e68">L2 · Her 5 dk</text>
+    <text x="722" y="439" font-size="16" fill="#152f46">15 dk vs 24 sa</text>
+
+    <rect x="820" y="376" width="156" height="84" rx="14" fill="#e0f3f0"/>
+    <text x="898" y="410" font-size="20" font-weight="700" fill="#066e68">L3 · Her 15 dk</text>
+    <text x="898" y="439" font-size="16" fill="#152f46">1 sa vs 7 gün</text>
+  </g>
+
+  <!-- L2 & L3 -> Bulgular -->
+  <g fill="none" stroke="#066e68" stroke-width="3" marker-end="url(#arr066e68)">
+    <path d="M722 460V494"/>
+    <path d="M898 460V494"/>
+  </g>
+
+  <!-- Row 4: Monitor | İnceleme kuyruğu | Bulgular -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" text-anchor="middle">
+    <rect x="24" y="496" width="200" height="86" rx="14" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="124" y="534" font-size="21" font-weight="700" fill="#152f46">Monitor ve CLI</text>
+    <text x="124" y="562" font-size="16" fill="#405870">Canlı durum ve özetler</text>
+
+    <rect x="330" y="496" width="200" height="86" rx="14" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="430" y="534" font-size="20" font-weight="700" fill="#152f46">İnceleme kuyruğu</text>
+    <text x="430" y="562" font-size="16" fill="#405870">Öncelik ve eşzamanlılık</text>
+
+    <rect x="644" y="496" width="332" height="86" rx="14" fill="#e0f3f0"/>
+    <text x="810" y="534" font-size="21" font-weight="700" fill="#066e68">Bulgular (findings)</text>
+    <text x="810" y="562" font-size="16" fill="#152f46">Alarm gerektirmeden üretilir</text>
+  </g>
+
+  <!-- Triyaj -> Kuyruk, Monitor -> Kuyruk, Bulgular -> Kuyruk -->
+  <path d="M430 336V494" fill="none" stroke="#2457a0" stroke-width="3" marker-end="url(#arr2457a0)"/>
+  <text x="442" y="422" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" fill="#2457a0">Derin inceleme</text>
+
+  <path d="M224 539H328" fill="none" stroke="#405870" stroke-width="3" marker-end="url(#arr405870)"/>
+  <text x="276" y="527" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" fill="#405870">Elle (i)</text>
+
+  <path d="M644 539H532" fill="none" stroke="#066e68" stroke-width="3" marker-end="url(#arr066e68)"/>
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" fill="#066e68">
+    <text x="588" y="523">Yüksek risk</text>
+    <text x="588" y="562">+ otomatik L8</text>
+  </g>
+
+  <!-- Kuyruk -> L8 -->
+  <path d="M430 582V632" fill="none" stroke="#2457a0" stroke-width="3" marker-end="url(#arr2457a0)"/>
+
+  <!-- Row 5: L8 & Müdahale önerisi -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" text-anchor="middle">
+    <rect x="270" y="634" width="320" height="88" rx="14" fill="#e4edff"/>
+    <text x="430" y="670" font-size="21" font-weight="700" fill="#2457a0">L8 · Vaka incelemesi</text>
+    <text x="430" y="700" font-size="16" fill="#152f46">investigation_master / ip_reviewer</text>
+
+    <rect x="698" y="634" width="278" height="88" rx="14" fill="#fff0dc"/>
+    <text x="837" y="670" font-size="20" font-weight="700" fill="#914417">Müdahale önerisi</text>
+    <text x="837" y="700" font-size="16" fill="#152f46">Actions ekranında onay</text>
+  </g>
+
+  <!-- L8 -> Monitor (Sonuç) & L8 -> Müdahale -->
+  <path d="M270 678H124V584" fill="none" stroke="#2457a0" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr2457a0)"/>
+  <text x="197" y="666" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" fill="#2457a0">Sonuç</text>
+
+  <path d="M590 678H696" fill="none" stroke="#914417" stroke-width="3" marker-end="url(#arr914417)"/>
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" fill="#914417">
+    <text x="643" y="662">Doğrulanmış</text>
+    <text x="643" y="699">kimlik + kanıt</text>
+  </g>
+
+  <!-- Row 6: Specialist agents & Cloudflare/Proxmox -->
+  <g fill="none" stroke="#2457a0" stroke-width="3" marker-end="url(#arr2457a0)">
+    <path d="M380 722V762"/>
+  </g>
+  <path d="M480 764V724" fill="none" stroke="#2457a0" stroke-width="3" marker-end="url(#arr2457a0)"/>
+
+  <path d="M837 722V762" fill="none" stroke="#914417" stroke-width="3" marker-end="url(#arr914417)"/>
+  <text x="849" y="748" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" fill="#914417">Operatör onayı</text>
+
+  <g font-family="Inter, DejaVu Sans, sans-serif" text-anchor="middle">
+    <rect x="270" y="764" width="320" height="64" rx="14" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="430" y="803" font-size="16" font-weight="700" fill="#152f46">zeek_analyst · network_diagnostics</text>
+
+    <rect x="698" y="764" width="278" height="64" rx="14" fill="#152f46"/>
+    <text x="837" y="803" font-size="20" font-weight="700" fill="#fff">Cloudflare veya Proxmox</text>
+  </g>
+</svg>

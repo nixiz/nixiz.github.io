@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="646" viewBox="0 0 1000 646" role="img" aria-labelledby="title desc">
+  <title id="title">MASAL için planlanan MCP bağlantısı</title>
+  <desc id="desc">Codex, Claude Code veya OpenCode kendi yerel MCP sunucusunu başlatır. Sunucu MASAL Core’a bağlanır. Agent Chat uzman ajanlara ulaşır. Alarm ve olay sorguları EveBox’ı kullanır. Dış adreslerin ülke ve ASN bilgileri yerel veritabanından alınır.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#405870"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="646" rx="20" fill="#f3f6f9"/>
+  <g stroke="#405870" stroke-width="3" marker-end="url(#arrow)" fill="none">
+    <path d="M174 90V155"/>
+    <path d="M500 90V155"/>
+    <path d="M826 90V155"/>
+    <path d="M500 231V286"/>
+    <path d="M174 354V410"/>
+    <path d="M500 354V410"/>
+    <path d="M826 354V410"/>
+    <path d="M174 496V549"/>
+    <path d="M500 496V549"/>
+    <path d="M826 496V549"/>
+  </g>
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#152f46">
+    <g fill="#e4edff">
+      <rect x="24" y="24" width="300" height="66" rx="13"/>
+      <rect x="350" y="24" width="300" height="66" rx="13"/>
+      <rect x="676" y="24" width="300" height="66" rx="13"/>
+    </g>
+    <text x="174" y="66" fill="#2457a0">Codex</text>
+    <text x="500" y="66" fill="#2457a0">Claude Code</text>
+    <text x="826" y="66" fill="#2457a0">OpenCode</text>
+    <g font-size="20" font-weight="400" fill="#405870" text-anchor="start">
+      <text x="190" y="130">stdio</text>
+      <text x="516" y="130">stdio</text>
+      <text x="842" y="130">stdio</text>
+      <text x="516" y="266">HTTP</text>
+    </g>
+    <rect x="24" y="157" width="952" height="74" rx="13" fill="#f2ebff" stroke="#664496" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <text x="500" y="202" fill="#664496">MASAL MCP sunucusu</text>
+    <rect x="772" y="173" width="182" height="42" rx="21" fill="#664496"/>
+    <text x="863" y="201" fill="#fff" font-size="19">Planlanıyor</text>
+    <rect x="24" y="288" width="952" height="66" rx="13" fill="#152f46"/>
+    <text x="500" y="330" fill="#fff">MASAL Core</text>
+    <g fill="#e0f3f0">
+      <rect x="24" y="412" width="300" height="84" rx="13"/>
+      <rect x="350" y="412" width="300" height="84" rx="13"/>
+      <rect x="676" y="412" width="300" height="84" rx="13"/>
+    </g>
+    <g fill="#066e68" font-size="22">
+      <text x="174" y="462">Agent Chat</text>
+      <text x="500" y="448">Alarm ve olay</text>
+      <text x="500" y="476">sorguları</text>
+      <text x="826" y="448">GeoIP ve ASN</text>
+      <text x="826" y="476">sorguları</text>
+    </g>
+    <g fill="#fff" stroke="#c6d6e5" stroke-width="2">
+      <rect x="24" y="551" width="300" height="70" rx="13"/>
+      <rect x="350" y="551" width="300" height="70" rx="13"/>
+      <rect x="676" y="551" width="300" height="70" rx="13"/>
+    </g>
+    <g font-size="21">
+      <text x="174" y="594">Uzman ajanlar</text>
+      <text x="500" y="594">EveBox</text>
+      <text x="826" y="594">Yerel GeoIP veritabanı</text>
+    </g>
+  </g>
+</svg>

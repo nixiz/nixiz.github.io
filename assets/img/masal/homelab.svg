@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="788" viewBox="0 0 1000 788" role="img"><title>Homelab içinde servisler ve aynalanan ağ trafiği</title><defs>
+<marker id="arr152f46" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#152f46"/></marker>
+<marker id="arr066e68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#066e68"/></marker>
+<marker id="arr2457a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2457a0"/></marker>
+<marker id="arr914417" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#914417"/></marker>
+<marker id="arr405870" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#405870"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="788" rx="20" fill="#f3f6f9" stroke="none" stroke-width="1.7"/>
+<rect x="28" y="26" width="382" height="82" rx="14" fill="#152f46" stroke="none" stroke-width="1.7"/>
+<g transform="translate(49,51)">
+<path d="M1 5H39V31H1Z M6 13H10V18H6Z M18 13H22V18H18Z M30 13H34V18H30Z M8 24H9 M20 24H21 M32 24H33" fill="none" stroke="#fafcff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="25" font-weight="700" text-anchor="start" x="108" y="76" fill="#ffffff">Yönetilebilir switch</text>
+<path d="M219 108V196" fill="none" stroke="#152f46" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 67H588" fill="none" stroke="#152f46" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="588" y="26" width="384" height="82" rx="14" fill="#152f46" stroke="none" stroke-width="1.7"/>
+<g transform="translate(610,50)">
+<path d="M1 15H39V32H1Z M5 15V1 M35 15V1 M7 24H9 M14 24H16 M21 24H23" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="25" font-weight="700" text-anchor="start" x="669" y="76" fill="#fff">Wifi Mesh</text>
+<path d="M782 108V194" fill="none" stroke="#152f46" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="19" font-weight="400" text-anchor="start" x="797" y="158" fill="#405870">Wi-Fi</text>
+<path d="M379 108V153H530V361H588" fill="none" stroke="#066e68" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr066e68)" stroke-dasharray="7 8"/>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="18" font-weight="700" text-anchor="start" x="411" y="138" fill="#066e68">Aynalama</text>
+<rect x="28" y="196" width="474" height="562" rx="14" fill="#fff" stroke="#c8d6e0" stroke-width="1.7"/>
+<g transform="translate(50,220)">
+<path d="M4 3H36V16H4Z M4 22H36V35H4Z M10 10H12 M10 28H12 M22 10H30 M22 28H30" fill="none" stroke="#2457a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="24" font-weight="700" text-anchor="start" x="113" y="248" fill="#2457a0">MSI Cubi 5  ·  Proxmox VE</text>
+<rect x="48" y="281" width="434" height="182" rx="14" fill="#e6edfe" stroke="none" stroke-width="1.7"/>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start" x="68" y="317" fill="#2457a0">LXC</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start" x="68" y="359" fill="#152f46">Nginx</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="215" y="359" fill="#405870">Reverse proxy</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start" x="68" y="397" fill="#152f46">Pi-hole</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="215" y="397" fill="#405870">DNS</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start" x="68" y="435" fill="#152f46">Gitea</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="215" y="435" fill="#405870">Git sunucusu</text>
+<rect x="48" y="481" width="434" height="256" rx="14" fill="#e6edfe" stroke="none" stroke-width="1.7"/>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start" x="68" y="520" fill="#2457a0">Ubuntu Server VM  ·  Docker</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start" x="68" y="567" fill="#152f46">Immich</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="258" y="567" fill="#405870">Fotoğraflar</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start" x="68" y="610" fill="#152f46">Jellyfin</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="258" y="610" fill="#405870">Medya</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start" x="68" y="653" fill="#152f46">Actual Budget</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="258" y="653" fill="#405870">Bütçe</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start" x="68" y="696" fill="#152f46">Gitea Runner</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="258" y="696" fill="#405870">CI işleri</text>
+<rect x="588" y="196" width="384" height="87" rx="14" fill="#fff" stroke="#c8d6e0" stroke-width="1.7"/>
+<g transform="translate(609,221)">
+<path d="M1 1H29V22H1Z M15 22V30 M8 30H22 M24 11H39V36H24Z M30 31H33" fill="none" stroke="#152f46" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="700" text-anchor="start" x="668" y="248" fill="#152f46">TV, IoT, telefon ve PC</text>
+<rect x="588" y="316" width="384" height="182" rx="14" fill="#e0f3f0" stroke="#b4d7d4" stroke-width="1.7"/>
+<g transform="translate(610,341)">
+<path d="M1 1H40V35H1Z M8 18H13L18 8L24 27L29 18H34" fill="none" stroke="#066e68" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="24" font-weight="700" text-anchor="start" x="669" y="367" fill="#066e68">Raspberry Pi 5</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="22" font-weight="700" text-anchor="start" x="610" y="414" fill="#152f46">Suricata  ·  EveBox</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="610" y="458" fill="#405870">20 GB döngüsel PCAP</text>
+<path d="M780 498V588" fill="none" stroke="#066e68" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr066e68)"/>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="19" font-weight="700" text-anchor="start" x="797" y="550" fill="#066e68">EveBox API</text>
+<rect x="588" y="590" width="384" height="168" rx="14" fill="#fff" stroke="#c8d6e0" stroke-width="1.7"/>
+<g transform="translate(610,613)">
+<path d="M1 1H39V34H1Z M8 10L15 17L8 24 M20 24H31" fill="none" stroke="#2457a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="24" font-weight="700" text-anchor="start" x="670" y="639" fill="#2457a0">MASAL Core</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="610" y="686" fill="#152f46">İstemci  ·  TUI veya CLI</text>
+<text font-family="Inter,DejaVu Sans,sans-serif" font-size="21" font-weight="400" text-anchor="start" x="610" y="725" fill="#152f46">Zeek  ·  İstek üzerine</text>
+</svg>

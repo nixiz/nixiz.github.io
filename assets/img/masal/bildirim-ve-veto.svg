@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="676" viewBox="0 0 1000 676" role="img" aria-labelledby="title desc">
+  <title id="title">Örnek pol-tv kuralında bildirim ve 60 saniyelik veto süresi</title>
+  <desc id="desc">Bildirim gönderilemezse, operatör süre içinde veto ederse veya yetki ve kanıtlar geçerliliğini yitirirse işlem yapılmaz. Bildirim gönderilip 60 saniye veto olmadan geçer ve kontroller başarılı olursa internet erişimi 30 dakika kısıtlanır.</desc>
+  <defs>
+    <marker id="next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#2457a0"/>
+    </marker>
+    <marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#914417"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="676" rx="20" fill="#f3f6f9"/>
+  <g font-family="Inter,DejaVu Sans,sans-serif" fill="#152f46" font-size="22" font-weight="700">
+    <rect x="24" y="24" width="952" height="72" rx="14" fill="#152f46"/>
+    <text x="52" y="69" fill="#fff" font-size="26">pol-tv  ·  Süreli veto nasıl çalışacak?</text>
+    <text x="944" y="68" text-anchor="end" fill="#c6efeb" font-size="21">Örnek kural</text>
+    <rect x="24" y="114" width="952" height="62" rx="13" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="500" y="152" text-anchor="middle" font-size="20">Risk puanı ≥ 80  ·  Doğrulanmış cihaz  ·  Zeek raporu  ·  Müdahale yetkisi</text>
+
+    <g fill="none" stroke="#2457a0" stroke-width="3" marker-end="url(#next)">
+      <path d="M266 177V214"/>
+      <path d="M266 282V336"/>
+      <path d="M266 404V458"/>
+      <path d="M266 526V580"/>
+    </g>
+    <g fill="#e4edff">
+      <rect x="24" y="216" width="484" height="66" rx="13"/>
+      <rect x="24" y="338" width="484" height="66" rx="13"/>
+      <rect x="24" y="460" width="484" height="66" rx="13"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="266" y="257">Bildirim gönderilebildi mi?</text>
+      <text x="266" y="379">60 saniye içinde veto ettim mi?</text>
+      <text x="266" y="501">Koşullar hâlâ sağlanıyor mu?</text>
+    </g>
+    <g fill="#2457a0" font-weight="400" font-size="20">
+      <text x="282" y="315">Evet</text>
+      <text x="282" y="437">Hayır</text>
+      <text x="282" y="559">Evet</text>
+    </g>
+
+    <g fill="none" stroke="#914417" stroke-width="3" stroke-linejoin="round">
+      <path d="M508 249H625V493H508"/>
+      <path d="M508 371H683" marker-end="url(#stop)"/>
+      <circle cx="625" cy="371" r="4" fill="#914417"/>
+    </g>
+    <g fill="#914417" text-anchor="middle" font-weight="400" font-size="20">
+      <text x="566" y="238">Hayır</text>
+      <text x="566" y="360">Evet</text>
+      <text x="566" y="482">Hayır</text>
+    </g>
+    <rect x="685" y="307" width="291" height="128" rx="14" fill="#fff0dc"/>
+    <g text-anchor="middle" fill="#914417">
+      <text x="830" y="362">İnternet erişimi</text>
+      <text x="830" y="393">kısıtlanmaz</text>
+    </g>
+    <rect x="24" y="582" width="952" height="70" rx="14" fill="#2457a0"/>
+    <text x="500" y="625" text-anchor="middle" fill="#fff" font-size="23">Televizyonun internet erişimi 30 dakika kısıtlanır</text>
+  </g>
+</svg>

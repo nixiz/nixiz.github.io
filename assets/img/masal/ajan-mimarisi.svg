@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" role="img" aria-labelledby="title desc">
+  <title id="title">MASAL ajanlarının birbirlerine devredebildikleri işler</title>
+  <desc id="desc">Chat Coordinator ve Triage Agent, Investigation Master’ı çağırabilir. İnceleme ajanı Zeek Analyst’a ve Network Diagnostics’e görev verebilir. Sohbetin doğrudan çağırdığı ağ ajanında üç ek araç vardır. Mor kesik oklar henüz uygulanmamış bir fikri gösterir.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#405870"/>
+    </marker>
+    <marker id="planned" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#664496"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="760" rx="20" fill="#f3f6f9"/>
+  <g fill="none" stroke="#405870" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)">
+    <path d="M185 84V125"/>
+    <path d="M820 84V125"/>
+    <path d="M142 195V271"/>
+    <path d="M280 195V460H324"/>
+    <path d="M317 195V232H717V271"/>
+    <path d="M845 195V271"/>
+    <path d="M700 379V460H650"/>
+    <path d="M849 379V423"/>
+    <path d="M487 496V545"/>
+    <g stroke="#664496" stroke-dasharray="8 6" marker-end="url(#planned)">
+      <path d="M618 325H664"/>
+      <path d="M487 378V423"/>
+    </g>
+  </g>
+  <g font-family="Inter, DejaVu Sans, sans-serif" text-anchor="middle" fill="#152f46" font-size="23" font-weight="700">
+    <rect x="24" y="24" width="322" height="60" rx="13" fill="#152f46"/>
+    <text x="185" y="62" fill="#fff">Operatör</text>
+    <rect x="664" y="24" width="312" height="60" rx="13" fill="#152f46"/>
+    <text x="820" y="62" fill="#fff">Seçilen L1 alarmları</text>
+    <rect x="24" y="127" width="322" height="68" rx="13" fill="#174b75"/>
+    <text x="185" y="169" fill="#fff">chat_coordinator</text>
+    <rect x="664" y="127" width="312" height="68" rx="13" fill="#e4edff" stroke="#2457a0" stroke-width="2"/>
+    <text x="820" y="169" fill="#2457a0">triage_agent</text>
+    <rect x="24" y="273" width="226" height="106" rx="13" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="137" y="305" font-size="21">EveBox sorguları</text>
+    <path d="M42 321H232" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="137" y="347" font-size="20">python_executor</text>
+    <text x="137" y="368" font-size="17" font-weight="400" fill="#405870">İsteğe bağlı, onaylı</text>
+    <rect x="334" y="274" width="284" height="104" rx="13" fill="#f2ebff" stroke="#664496" stroke-dasharray="8 6" stroke-width="2.5"/>
+    <text x="476" y="320" fill="#664496">Future Master Agent</text>
+    <text x="476" y="351" font-size="20" font-weight="400" fill="#664496">Öneri</text>
+    <rect x="666" y="273" width="310" height="106" rx="13" fill="#e4edff" stroke="#2457a0" stroke-width="2"/>
+    <text x="821" y="320" fill="#2457a0">investigation_master</text>
+    <text x="821" y="351" font-size="20" font-weight="400" fill="#405870">L8 incelemesi</text>
+    <rect x="326" y="425" width="322" height="71" rx="13" fill="#006b75"/>
+    <text x="487" y="469" fill="#fff">network_diagnostics</text>
+    <rect x="723" y="425" width="253" height="71" rx="13" fill="#e4edff" stroke="#2457a0" stroke-width="2"/>
+    <text x="849" y="469" fill="#2457a0">zeek_analyst</text>
+    <rect x="24" y="547" width="952" height="189" rx="14" fill="#e0f3f0"/>
+    <path d="M530 569V714" stroke="#98c9c4" stroke-width="2"/>
+    <text x="277" y="588" fill="#066e68">Sohbette ve incelemede</text>
+    <text x="753" y="588" fill="#066e68">Yalnızca sohbette</text>
+    <g font-family="Menlo, DejaVu Sans Mono, monospace" font-size="21" font-weight="400">
+      <text x="152" y="636">ping_host</text>
+      <text x="390" y="636">dns_lookup</text>
+      <text x="152" y="678">route_lookup</text>
+      <text x="390" y="678">trace_route</text>
+      <text x="753" y="628">lookup_network</text>
+      <text x="753" y="663">check_service_health</text>
+      <text x="753" y="698">user_input</text>
+    </g>
+    <text x="277" y="714" font-size="18" font-weight="400" fill="#405870">İncelemede yalnızca vakada gözlenen izinli IP’ler</text>
+  </g>
+</svg>

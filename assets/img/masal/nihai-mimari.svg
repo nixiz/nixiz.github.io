@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="768" viewBox="0 0 1000 768" role="img" aria-labelledby="title desc">
+  <title id="title">MASAL için hedeflenen nihai ev ağı ve güvenlik mimarisi</title>
+  <desc id="desc">İnternet trafiği Router ve Firewall üzerinden Managed Switch’e gelir. Switch trafiği Proxmox, Wi-Fi ve IoT ağına iletirken bir kopyasını Port Mirroring ile Raspberry Pi 5’e gönderir. Raspberry Pi 5 üzerinde Suricata, EveBox, PCAP Ring ve isteğe bağlı Offline Zeek yer alır. Proxmox içindeki Ubuntu Application VM, Nginx LXC ve Proxmox günlükleri Merkezi Log Yönetimine aktarılır. Uç nokta ajanı masal-edge-agent ise ayrı bir VM yerine doğrudan Ubuntu Application VM ve izlenen diğer Linux veya edge makineler üzerinde yerel servis olarak çalışır. Tüm bu kaynaklar MASAL Core’da birleşir; Core Local LLM, MASAL Console ve Response Service ile çalışır. Ayrı bir Raspberry Pi 4 ise MASAL Core, Proxmox ve Raspberry Pi 5 üzerinde bağımsız sağlık kontrolü yapar.</desc>
+  <defs>
+    <marker id="arr405870" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#405870"/>
+    </marker>
+    <marker id="arr066e68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#066e68"/>
+    </marker>
+    <marker id="arr2457a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#2457a0"/>
+    </marker>
+    <marker id="arr914417" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#914417"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="768" rx="20" fill="#f3f6f9"/>
+
+  <!-- Top row: Internet -> Router ve Firewall -> Managed Switch -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle">
+    <rect x="56" y="24" width="166" height="60" rx="13" fill="#152f46"/>
+    <text x="139" y="60" fill="#fff">Internet</text>
+
+    <rect x="272" y="24" width="254" height="60" rx="13" fill="#152f46"/>
+    <text x="399" y="60" fill="#fff">Router ve Firewall</text>
+
+    <rect x="576" y="24" width="370" height="60" rx="13" fill="#152f46"/>
+    <text x="761" y="60" fill="#fff">Managed Switch</text>
+  </g>
+  <g fill="none" stroke="#405870" stroke-width="3" marker-end="url(#arr405870)">
+    <path d="M222 54H270"/>
+    <path d="M526 54H574"/>
+  </g>
+
+  <!-- Switch -> Proxmox, Wi-Fi ve IoT, Raspberry Pi 5 -->
+  <g fill="none" stroke="#405870" stroke-width="3" stroke-linejoin="round" marker-end="url(#arr405870)">
+    <path d="M604 84V109H236V132"/>
+    <path d="M635 84V132"/>
+  </g>
+  <path d="M840 84V132" fill="none" stroke="#066e68" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arr066e68)"/>
+  <text x="852" y="114" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#066e68">Port Mirroring</text>
+
+  <!-- Row 1: Proxmox, Wi-Fi ve IoT, Raspberry Pi 5 -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle">
+    <rect x="56" y="134" width="360" height="62" rx="13" fill="#e4edff" stroke="#2457a0" stroke-width="2"/>
+    <text x="236" y="172" fill="#2457a0">Proxmox</text>
+
+    <rect x="560" y="134" width="150" height="62" rx="13" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="635" y="172" fill="#152f46" font-size="17">Wi-Fi ve IoT</text>
+
+    <rect x="734" y="134" width="212" height="62" rx="13" fill="#e0f3f0" stroke="#066e68" stroke-width="2"/>
+    <text x="840" y="172" fill="#066e68">Raspberry Pi 5</text>
+  </g>
+
+  <!-- Row 1 -> Row 2 arrows -->
+  <g fill="none" stroke="#2457a0" stroke-width="2.5" marker-end="url(#arr2457a0)">
+    <path d="M158 196V236"/>
+    <path d="M324 196V236"/>
+  </g>
+  <g fill="none" stroke="#066e68" stroke-width="2.5" marker-end="url(#arr066e68)">
+    <path d="M784 196V236"/>
+    <path d="M896 196V236"/>
+  </g>
+
+  <!-- Row 2: Nginx LXC, Ubuntu App VM, Diğer Edge/VM & Suricata/PCAP -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" text-anchor="middle" fill="#152f46">
+    <rect x="100" y="238" width="116" height="68" rx="12" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="158" y="278" font-size="15">Nginx LXC</text>
+
+    <rect x="232" y="238" width="184" height="68" rx="12" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="324" y="268" font-size="15">Ubuntu</text>
+    <text x="324" y="289" font-size="15">Application VM</text>
+
+    <rect x="430" y="238" width="114" height="68" rx="12" fill="#fff" stroke="#066e68" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="487" y="268" font-size="14" fill="#066e68">Diğer Linux</text>
+    <text x="487" y="288" font-size="14" fill="#066e68">VM ve Edge</text>
+
+    <rect x="734" y="238" width="100" height="68" rx="12" fill="#e0f3f0"/>
+    <text x="784" y="278" font-size="16" fill="#066e68">Suricata</text>
+
+    <rect x="846" y="238" width="100" height="68" rx="12" fill="#e0f3f0"/>
+    <text x="896" y="278" font-size="16" fill="#066e68">PCAP Ring</text>
+  </g>
+
+  <!-- Row 2 -> Row 3 arrows -->
+  <g fill="none" stroke="#405870" stroke-width="2.5" marker-end="url(#arr405870)">
+    <path d="M76 196V346"/>
+    <path d="M158 306V346"/>
+    <path d="M286 306V346"/>
+  </g>
+  <g fill="none" stroke="#066e68" stroke-width="2.5" marker-end="url(#arr066e68)">
+    <path d="M390 306V346"/>
+    <path d="M784 306V346"/>
+    <path d="M896 306V346"/>
+  </g>
+  <path d="M487 306V346" fill="none" stroke="#066e68" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arr066e68)"/>
+
+  <!-- Row 3: Log, masal-edge-agent, EveBox, Offline Zeek -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" text-anchor="middle" fill="#152f46">
+    <rect x="56" y="348" width="292" height="68" rx="12" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="202" y="388" font-size="16">Merkezi Log Yönetimi</text>
+
+    <rect x="364" y="348" width="180" height="68" rx="12" fill="#e0f3f0" stroke="#066e68" stroke-width="2"/>
+    <text x="454" y="378" font-size="15" fill="#066e68">masal-edge-agent</text>
+    <text x="454" y="399" font-size="13" font-weight="400" fill="#152f46">Yerel uç nokta servisleri</text>
+
+    <rect x="734" y="348" width="100" height="68" rx="12" fill="#e0f3f0"/>
+    <text x="784" y="388" font-size="16" fill="#066e68">EveBox</text>
+
+    <rect x="846" y="348" width="100" height="68" rx="12" fill="#e0f3f0"/>
+    <text x="896" y="378" font-size="15" fill="#066e68">Offline</text>
+    <text x="896" y="398" font-size="15" fill="#066e68">Zeek</text>
+  </g>
+
+  <!-- Row 3 -> MASAL Core -->
+  <g fill="none" stroke="#405870" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arr405870)">
+    <path d="M202 416V448H330V478"/>
+    <path d="M454 416V478"/>
+    <path d="M784 416V448H630V478"/>
+    <path d="M896 416V462H696V478"/>
+  </g>
+
+  <!-- Row 4: MASAL Core -->
+  <rect x="266" y="480" width="470" height="72" rx="14" fill="#174b75"/>
+  <text x="501" y="524" font-family="Inter, DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#fff">MASAL Core</text>
+
+  <!-- MASAL Core -> Row 5 outputs -->
+  <g fill="none" stroke="#2457a0" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arr2457a0)">
+    <path d="M339 552V608"/>
+    <path d="M501 552V608"/>
+    <path d="M663 552V608"/>
+  </g>
+
+  <!-- Row 5: Raspberry Pi 4 & Outputs -->
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" text-anchor="middle">
+    <rect x="56" y="610" width="178" height="72" rx="13" fill="#fff0dc" stroke="#914417" stroke-width="2"/>
+    <text x="145" y="652" font-size="18" fill="#914417">Raspberry Pi 4</text>
+
+    <rect x="266" y="610" width="146" height="72" rx="13" fill="#e4edff"/>
+    <text x="339" y="652" font-size="17" fill="#2457a0">Local LLM</text>
+
+    <rect x="428" y="610" width="146" height="72" rx="13" fill="#e4edff"/>
+    <text x="501" y="652" font-size="16" fill="#2457a0">MASAL Console</text>
+
+    <rect x="590" y="610" width="146" height="72" rx="13" fill="#e4edff"/>
+    <text x="663" y="642" font-size="16" fill="#2457a0">Response</text>
+    <text x="663" y="663" font-size="16" fill="#2457a0">Service</text>
+  </g>
+
+  <!-- Raspberry Pi 4 Health Checks (dashed orange) -->
+  <g fill="none" stroke="#914417" stroke-width="2.5" stroke-dasharray="7 6" stroke-linejoin="round" marker-end="url(#arr914417)">
+    <path d="M145 610V516H264"/>
+    <path d="M56 646H26V165H54"/>
+    <path d="M145 682V728H974V165H948"/>
+  </g>
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#914417" text-anchor="middle">
+    <text x="200" y="505">Health Check</text>
+    <text x="501" y="718">Health Check</text>
+  </g>
+</svg>

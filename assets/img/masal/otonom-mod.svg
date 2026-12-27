@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="678" viewBox="0 0 1000 678" role="img" aria-labelledby="title desc">
+  <title id="title">Aynı televizyon için üç çalışma modu ve ön yetkili müdahale örneği</title>
+  <desc id="desc">Manuel modda incelemeyi operatör başlatır. Gözetimli modda incelemeden sonra onay kuralı uygulanır. Otonom modda ayrıca ön yetki verilmişse Core internet erişimini 30 dakika kısıtlayabilir. Örnekte dışarıya veri çıkışı dururken ev ağındaki Jellyfin bağlantısı sürer. Süre sonunda Core kendi koyduğu kısıtlamayı geri alır.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#405870"/>
+    </marker>
+    <marker id="action" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#2457a0"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="678" rx="20" fill="#f3f6f9"/>
+  <g font-family="Inter,DejaVu Sans,sans-serif" fill="#152f46" font-size="21" text-anchor="middle">
+    <rect x="24" y="24" width="952" height="72" rx="14" fill="#152f46"/>
+    <text x="52" y="69" fill="#fff" font-size="25" text-anchor="start" font-weight="700">03.00  ·  Televizyondan beklenmeyen veri çıkışı</text>
+    <text x="944" y="68" text-anchor="end" fill="#c6efeb" font-weight="700">Örnek olay</text>
+    <g fill="none" stroke="#405870" stroke-width="3" marker-end="url(#arrow)">
+      <path d="M174 96V136"/>
+      <path d="M500 96V136"/>
+      <path d="M826 96V136"/>
+    </g>
+    <rect x="24" y="138" width="300" height="136" rx="14" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <rect x="350" y="138" width="300" height="136" rx="14" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <rect x="676" y="138" width="300" height="136" rx="14" fill="#e4edff" stroke="#2457a0" stroke-width="2"/>
+    <g font-size="23" font-weight="700">
+      <text x="174" y="178">manual</text>
+      <text x="500" y="178">supervised</text>
+      <text x="826" y="178" fill="#2457a0">autonomous</text>
+    </g>
+    <text x="174" y="217">Bulgu kaydedilir.</text>
+    <text x="174" y="247">İncelemeyi ben başlatırım.</text>
+    <text x="500" y="217">İnceleme sonrası</text>
+    <text x="500" y="247">onay kuralı uygulanır.</text>
+    <text x="826" y="217">İnceleme sonrası</text>
+    <text x="826" y="247">ön yetki kontrol edilir.</text>
+    <path d="M826 275V332" stroke="#2457a0" stroke-width="3" marker-end="url(#action)"/>
+    <text x="805" y="311" text-anchor="end" fill="#2457a0" font-weight="700">Ön yetki ve koşullar geçerliyse</text>
+
+    <rect x="24" y="334" width="952" height="320" rx="14" fill="#fff" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="500" y="378" font-size="24" fill="#2457a0" font-weight="700">30 dakikalık internet kısıtlaması  ·  Beklenen sonuç</text>
+    <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="#914417">
+        <circle cx="160" cy="468" r="36"/>
+        <ellipse cx="160" cy="468" rx="15" ry="36"/>
+        <path d="M127 455H193 M127 481H193"/>
+        <path d="M218 468H294 M342 468H419" stroke-dasharray="7 9"/>
+        <circle cx="318" cy="468" r="22" fill="#fff0dc"/>
+        <path d="M310 460L326 476 M310 476L326 460"/>
+      </g>
+      <g stroke="#152f46">
+        <rect x="445" y="431" width="110" height="66" rx="6" fill="#e4edff"/>
+        <path d="M500 497V509 M471 509H529"/>
+      </g>
+      <g stroke="#066e68">
+        <path d="M581 468H660 M704 468H782"/>
+        <circle cx="682" cy="468" r="22" fill="#e0f3f0"/>
+        <path d="M672 468L680 476 693 460"/>
+        <rect x="804" y="432" width="72" height="72" rx="12" fill="#e0f3f0"/>
+        <path d="M831 452L855 468 831 484Z" fill="#066e68"/>
+      </g>
+    </g>
+    <g font-weight="700">
+      <text x="160" y="546" fill="#914417">İnternet</text>
+      <text x="500" y="546">Televizyon</text>
+      <text x="840" y="546" fill="#066e68">Jellyfin</text>
+    </g>
+    <text x="318" y="429" fill="#914417" font-size="20">Veri çıkışı durur</text>
+    <text x="682" y="429" fill="#066e68" font-size="20">Film devam eder</text>
+    <path d="M52 575H948" stroke="#c6d6e5" stroke-width="2"/>
+    <text x="500" y="622" font-size="21" font-weight="700">Süre dolunca Core kendi koyduğu kısıtlamayı kaldırır ve sonucu doğrular.</text>
+  </g>
+</svg>
