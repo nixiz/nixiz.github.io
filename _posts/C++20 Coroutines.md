@@ -11,359 +11,294 @@ show-avatar: false
 language: tr
 tags: [C++, C++20, yazılım, coroutines]
 ---
-![C++ Road Map](/assets/img/cpp20-timeline.png){: .mx-auto.d-block :}
 
-C++20 standardıyla birlikte gelen dört büyük yenilikten bir tanesi de Coroutines özelliklerinin gelmesidir. Modern C++
-ile gelen multithreading desteğiyle birlikte asenkron hesaplamalar farklı thread'ler üzerinden yapılabilirken, asenkron
-çağrının sonucunun alınması için iki farklı yöntem uygulanmaktadır.
+![C++ standartlarının zaman çizelgesi](/assets/img/cpp20-timeline.png){: .mx-auto.d-block :}
 
-* Bu yöntemlerden en çok kullanılanı ve bilineni: Asenkron çağrının sonucunu almak için bir geri dönüş fonksiyonu
- *Callback Function* tanımlanarak asenkron işlemin sonucu bu callback fonksiyon üzerinden kullanılır.
- Bu yöntemde dikkat  edilmesi gereken nokta, asenkron işlemin çağırıldığı yerde beklenmeden devam edileceği için:
- Asenkron çağrı tamamlanmadan ana rutinden çıkılır ve çağrıyı işleten nesneler silinmiş olursa, callback fonksiyonu
- işletildiğinde tanımsız bir davranış oluşacaktır ve program hata vererek sonlanacaktır.
+## Bir bağlantı kurulurken program nerede bekliyor?
 
-  ```cpp  
-  struct connection_t {};
+Bir TCP sunucusuna bağlanıp bize gönderdiği ilk birkaç baytı geri yazmak istediğimizi düşünelim. Yapacağımız işler sırayla belli. Önce bağlantı kurulacak, sonra socket üzerinden veri okuyacağız, en sonunda da okuduğumuz kadarını geri yazacağız. Bağlantı kurulurken aynı thread üzerinde başka bir socket'e gelen veriyi de işlemek istiyorsak, bu üç adımı kodda nasıl yan yana tutabiliriz?
 
-  void when_connected(connection_t conn) 
-  { 
-    cout << "connection established : " << conn << "\n"; 
-  }
+Boost.Asio ile yazılmış bir istemciden küçük bir parça alalım. Burada `socket`, bir `tcp::socket` nesnesi, `peer` ise bağlanmak istediğimiz adres ve port. Bağlantı tamamlandığında ne yapacağımızı bir callback ile belirtebiliriz.
 
-  struct socket_t
-  {
-    // ...
-
-    template <typename CB>
-    void async_connect(CB&& cb_function)
-    {
-      std::this_thread::sleep_for(500ms);
-      std::invoke(cb_function, connection_t{ params });
+```cpp
+socket.async_connect(peer, [](boost::system::error_code error) {
+    if (error) {
+        std::cerr << error.message() << '\n';
+        return;
     }
-  };
+    std::cout << "Bağlantı kuruldu\n";
+    // İlk okumayı burada başlatabiliriz.
+});
+io.run();
+```
 
-  int main()
-  {
-    // ...
-    io_context io_service;
-    socket_t socket{io_service};
-    socket.async_connect(when_connected);
+`async_connect` isteği başlatıp geri döner. Bu örnekte `io.run()` çağrısını yapan thread, bağlantının sonucunu bildiren callback'i ve o sırada hazır olan diğer işleri çalıştırır. Bir sonraki adımda okuma başlatırsak, kaç bayt okuduğumuzu da o işlemin callback'inde öğreniriz. İşlemler arasındaki bağı artık callback'ler taşıyor. Örneğin okuma için verdiğimiz tamponun, okuma tamamlanana kadar yaşamasını sağlamak bize düşüyor.
 
-    // starts io service and waits until all jobs are done.
-    io_service.run();
-  }
-  ```
-  
-  > Yukarıdaki örnek [Boost Asio][boost-asio-async-echo-example] servisini baz alarak verilmiştir.
-  <!-- Bu yaklaşımda ise `main` fonksiyonunda yapılan asenkron çağrının sonucu ayrı bir fonksiyon üzerinden işletileceği
-  için, çağrı sonlanmadan programın sonlanmaması için bir aracı servisin kullanılması gerekmektedir. Aksi takdirde
-  program sonlandıktan sonra asenkron çağrının geri dönüş fonksiyonu işletilmeye çalışılacaktır ve en iyi ihtimalle
-  programın hata vermesiyle sonuçlanacaktır. -->
+Aynı bağlantının sonucunu bir `std::future<void>` üzerinden de alabiliriz. Aynı istemcide callback'in yerine `use_future` verelim.
 
-* Bir diğer yöntem ise, asenkron çağrıyı yapan fonksiyon, sonucun beklenmesi için `future` nesnesi geriye dönürür ve
-  çağrıyı yapan taraf sonucu kullanmak istediği yerde bekleyecek şekilde rutinini devam ettirebilir.
+```cpp
+auto connected = socket.async_connect(peer, boost::asio::use_future);
+// Bağlantının sonucuna ihtiyaç duymayan işleri burada yapabiliriz.
+io.run();
+connected.get();
+```
 
-  ```cpp  
-  struct connection_t {};
+`get()`, sonuç hazırsa hemen döner ve bağlantı hatası varsa exception fırlatır. Sonuç henüz hazır değilse çağıran thread'i bekletir. Örneğimizde tek thread var ve tamamlanma bildirimini de o işleyecek. Bu yüzden `get()` çağrısını `run()` sonrasına koyduk. Peki bağlantıyı başlattığımız fonksiyonda bir sonraki satıra “şimdi oku” yazabilsek ve bağlantı tamamlanana kadar thread diğer socket'lerle ilgilenebilse? C++20 ile gelen coroutine'lerin bu akışı nasıl kurduğuna, önce ağ bağlantısına ihtiyaç duymayan bir örnekle bakalım.
 
-  template <typename Fn, typename ...Args>
-  auto call_async(Fn&& func, Args&& ...args)
-    -> future<invoke_result_t<Fn, Args...>>
-  {
-    using return_t = invoke_result_t<Fn, Args...>;
-    promise<return_t> promise;
-    auto ret = promise.get_future();
+## Bir fonksiyon kaldığı yerden nasıl devam eder?
 
-    thread([promise = move(promise), 
-           func     = forward<Fn>(func), 
-           ...args  = forward<Args>(args)]() mutable
-    {
-      auto res = invoke(func, forward<Args>(args)...);
-      promise.set_value(res);
-    }).detach();
-    return ret;
-  }
+```cpp
+int get_zero()
+{
+    return 0;
+}
 
-  std::future<connection_t> async_connect()
-  {
-    // ... initialize connection params.
-    return call_async([] (connection_params_t params) {
-     std::this_thread::sleep_for(500ms);
-     // create connection
-     return connection_t{ params }; 
-    }, params);
-  }
+int main()
+{
+    return get_zero();
+}
+```
 
-  int main()
-  {
-    // asenkron çağrı yapılır
-    auto conn_future = async_connect();
+`main`, `get_zero()` çağrısının sonucunu aldığında `get_zero` içindeki iş bitmiştir. Aynı fonksiyonu tekrar çağırırsak gövdesine baştan gireriz. Aşağıdaki şekilde kontrolün çağıran fonksiyona döndüğü tek bir nokta görüyoruz.
 
-    //sonuç beklenmeden rutin devam ettirilir
-    for (int i= 0; i < 100; i++) {
-      cout << "do other jobs\n";
+![Normal fonksiyon çağrısında kontrol, alt rutin bitince çağırana döner.](/assets/img/func-routine.PNG)
+
+Bir coroutine'de ise kontrolü çağırana geri verdiğimiz anda fonksiyonun işi hâlâ sürüyor olabilir. Şekildeki *Suspend* okunu izleyelim. Coroutine o noktada duraklıyor. Daha sonra onu devam ettiren kod (*Resumer*), aynı çağrının kaldığı yerden çalışmasını sağlıyor. Arada değeri gerekecek yerel değişkenler de yaşamaya devam ediyor.
+
+![Coroutine durakladığında kontrol çağırana geçer. Resume aynı çağrıyı kaldığı yerden sürdürür.](/assets/img/func-coroutine.PNG)
+
+Bütün bunları tek thread üzerinde deneyebiliriz. Örneğin bir `for` döngüsü önce üreticiden bir sayı istesin, sonra bu sayıyı ekrana yazsın. O sırada üreticinin bir sonraki sayıyı hesaplamak için beklemesi yeterli. C++20'nin bize kazandırdığı, bir sonraki adımı ve oraya kadar saklanacak değişkenleri elle bir sınıfa taşıma işini derleyiciye bırakabilmemiz.
+
+## `co_yield` ile sayıları birer birer üretelim
+
+Ranges yazısında `std::views::iota(1) | std::views::take(9)` ile 1'den başlayıp dokuz sayı almıştık. Şimdi başlangıcı ve istediğimiz eleman sayısını parametre olarak alan bir `iota` yazalım. Dönüşte kullanacağımız `generator<int>`, birazdan geliştireceğimiz sınıf. C++20 bize `<coroutine>` başlığındaki temel tipleri veriyor. Hazır `std::generator` ise C++23 ile standart kütüphaneye girdi. [Önceki Ranges örneği]({% post_url 2020-12-17-cpp20-ranges %}) · [C++23 range generators](https://timsong-cpp.github.io/cppwp/n4950/coro.generator)
+
+```cpp
+generator<int> iota(int first, int count)
+{
+    for (int offset = 0; offset < count; ++offset) {
+        co_yield first + offset;
     }
-
-    // asenkron çağrının tamamlanması beklenir.
-    conn_future.wait();
-    // çağrının sonucu alınır ve conn kurulmuş mu kontrol edilir
-    connection_t conn = conn_future.get();
-    // ... connection objesi kullanılır 
-  }
-  ```
-
-  Yukarıdaki koda baktığımızda `connect` fonksiyonu içerisinde asenkron bir çağrı yapıyor ve işlemin sonucunu beklemeden
-  fonksiyondan çıkarak döngüsünü sonlandırıyor. Bu noktada `connect` fonksiyonunu çağıran üst fonksiyon asenkron
-  çağrının sonucunu beklemeli ve sonuç alındıktan sonra kaldığı yerden devam etmelidir.
-
-****
-
-Modern C++ ile gelen multithreading desteğiyle birlikte asenkron hesaplama yeteneği, threadler aracılığıyla eşzamanlı
-çalışarak, çalıştığı sistemin sahip olduğu işlem gücünü tümüyle kullanmamıza imkan sağlmaktadır. Ancak bir thread
-içerisinde eşzamanlı olarak işlem yapabilme imkanı C++20 standardıyla gelen coroutines güncellemesine kadar mümkün
-değildi.
-
-![routine subroutie](/assets/img/func-routine.png)
-<div style="text-align:center; font-size: smaller; margin: -13px 0 10px 0;">Image Description</div>
-
-C++ gibi prosedürel *([imperative][wiki-imperative])* diller tarafından yazılan kodların çalıştırılmasındaki girdi
-sonuç ilişkisi, fonksiyonların (prosedürlerin) yazıldıkları düzen ile çalıştırılmasıyla sağlanıyor. Yazılan bir
-fonksiyon işletilirken, onu çağıran üst fonksiyon(lar) ilgili çağrının bitmesini bekler ve sonucunu aldıktan sonra
-kendi rutinlerine devam ederler.
-
----
-
-<table>
-<tr>
-  <th>Kod</th>
-  <th>Assembly Çıktısı</th>
-</tr>
-<tr>
-<td>
-  <pre lang="cpp">
-  int get_zero() {
-    return 0;                      // (2)
-  }
-  int main(int argc, char *argv[]) {
-    return get_zero();             // (1)
-  }
-  </pre>
-</td>
-<td>
-  <pre land="asm">
-  int get_zero(void) PROC
-    xor  eax, eax
-    ret  0                          ; (2)
-  int get_zero(void) ENDP
-  </pre>
-  <pre land="asm">
-  main  PROC  
-    mov   QWORD PTR [rsp + 16], rdx
-    mov   DWORD PTR [rsp + 8], ecx
-    sub   rsp, 40
-    call  int get_zero(void)        ; (1)
-    add   rsp, 40
-    ret   0
-  main  ENDP  
-  </pre>
-</td>
-</tr>
-</table>
-
-Yukarıdaki örnekte main içerisinde çağrılan `get_zero()` fonksiyonunun işleyişine baktığımızda, main fonksiyonunun
-çağırdığı alt rutin **(1)** bitene kadar durduğunu görmekteyiz; `get_zero()` fonksiyonu sonlandıktan **(2)** sonra
-main fonksiyonu kaldığı yerden devam etmekte ve kendi döngüsünü bitirerek programı sonlandırmaktadır. Aynı thread
-içerisinde çalıştırılan döngülerin senkron olarak ilerlemesi ve bir döngünün bağlı olduğu diğer döngüyü beklemek
-zorunda olmasından dolayı, tek thread içerisinde IO işlemleri gibi döngüleri kilitleyen işlemlerin farklı threadler
-üzerinden yapılarak ana döngülerin donmadan işlemlerine devam ettirilmesi sağlanmaktadır.
-
-## C++ Coroutines
-
-[**Co-operative Multitasking**][wiki-co-multitasking] anlamına gelen Coroutine tanımı temelinde bir fonksiyonun
-normalde sahip olduğu giriş ve çıkış state'lerini genişleterek, fonksiyona duraklatma ve duraklatıldığı yerden devam
-etme imkanı kazandırılmasıdır. C++20 standardıyla birlikte gelen coroutine operatörleri sayesinde fonksiyonların bu
-özelliğe erişmesi sağlanmaktadır.
-
-| A coroutine is a generalisation of a function that allows the function to be suspended and then later resumed. [^1]
-
-![routine subroutie](/assets/img/func-coroutine.png)
-<div style="text-align:center; font-size: smaller; margin: -13px 0 10px 0;">Image Description</div>
-
-C++ içerisinde tanımlanan `co_yield`, `co_await` ve `co_return` operatörleri kullanılarak bir fonksiyonun coroutine
-olarak yapılandırılması sağlanmaktadır. Coroutine operatörleri vasıtasıyla fonksiyon içinde bulunduğu döngüyü bozmadan
-durma ve devam etme yeteneği kazanarak, asenkron olarak yapılan işlemlerin sonuçlarının alınması gibi işlemleri aynı
-yerde, ancak normal döngülere nazaran donmadan yapabilmektedir. C++ coroutine operatörleri:
-
-* `co_await` : yapılan bir asenkron çağrının sonlanana kadar fonksiyonun duraklatılmasını sağlayan operatördür.
-`co_await` operatörünün kullanıldığı yerde fonksiyon duraklatılarak durdurulur; hazır olunduğunda coroutine üzerinden
-fonksiyon kaldığı noktadan devam ettirilir.
-
-  ```cpp
-  1. task<> tcp_echo_socket(socket_t& socket)
-  2. {
-  3.   char packet[1024];
-  4.   for (;;)
-  5.   {
-  6.     auto read_bytes = co_await socket.async_read_some(buffer(packet));
-  7.     co_await async_write(socket, buffer(packet, read_bytes));
-  8.   }
-  9. }
-  ```
-
-  Coroutine olarak kullanılan fonksiyonların dönüş tipi, fonksiyonun durdurma ve devam ettirilme operasyonlarını
-  gerçekleştirebilmesi için coroutine kurallarını sağlayan **awaitable** bir sınıf olması gerekmektedir. Fonksiyonun
-  gerçekte döneceği tip bu sınıf içerisinde belirtilerek girdi çıktı ilişkisi korunmuş olur.
-
-* `co_yield` : `co_await` operatörü coroutine fonksiyonların asenkron çağrımı için kullanılırken, `co_yield` fonksiyonun
-kendisini duraklatması için kullanılır.
-
-  ```cpp
-  generator<int> iota(int n = 0)
-  {
-    while (true)
-      co_yield n++;
-  }
-  ```
-
-  Aynı şekilde `co_yield` kullanılan fonksiyonların da dönüş tiplerinin **awaitable** bir sınıf olması gerekmektedir.
-  Örnekte gösterilen `iota` fonksiyonu sonsuz bir döngüye sahip olmasına rağmen, coroutine bir yapıda olduğu için
-  bulunduğu döngüyü kilitlemez.
-
-  ```cpp
-  int main()
-  {
-    int times = -1;
-    cout << "please enter how many integers do you want. ";
-    cin >> times;
-
-    for (auto i : iota()) {
-      cout << "new number: " << i << "\n";
-      if (i == times) break;
-    }
-  }
-  ```
-
-  Yukarıdaki örnekte gördüğünüz gibi `main` fonksiyonu içerisinde sonsuz döngüye sahip olan `iota` fonksiyonunu çağırmış
-  olmasına rağmen konsoldan girilen sayı kadar çalıştırılarak program sorunsuz bir şekilde sonlandırılır.
-
-* `co_return` : coroutine bir fonksiyonun sonlandırılması için kullanılır.
-
-  ```cpp
-  generator<int> iota(int times)
-  {
-    while (times-- > 0)
-      co_yield n++;
     co_return;
-  }
-  ```
+}
+```
 
-Coroutine operatörleri ile fonksiyonların duraklatılması ve kaldığı yerden devam ettirilmesi işlemleri **awaitable**
-olarak adlandırılan sınıflar üzerinden gerçekleşmektedir. Derleyiciler bu sınıfları kullanarak fonksiyonları bir noktada
-durdurma veya devam ettirme işlemlerini gerçekleştirirler; bunu yapabilmek için coroutine fonksiyonların içerisine bazı
-kodların eklenmesi gerekmektedir.
+`iota(10, 3)` çağrısını `for (int n : iota(10, 3))` şeklinde dolaştığımızı düşünelim. İlk adımda `offset` sıfır. `co_yield` ile 10 değerini döngüye sunuyoruz ve burada duraklıyoruz. Döngü 10'u kullanırken üretici henüz `++offset` satırına gelmedi. Bir sonraki eleman istendiğinde tam oradan devam ediyor, `offset` bir oluyor ve bu kez 11'i veriyoruz. Üçüncü değerden sonra döngü bir kez daha ilerlemeyi denediğinde üretici `co_return` satırına ulaşıyor.
 
-<table>
-<tr>
-  <th>Kod</th>
-  <th>Derleyicinin Gördüğü Kod</th>
-</tr>
-<tr>
-<td>
-  <pre lang="cpp">
-  using namespace std::experimental;
-  using awaitable = suspend_always;
+[Lazy Evaluation Mimarisi]({% post_url 2020-12-17-lazy-evaluation %}) yazısında çarpımı, sonucu kullanacağımız ana kadar ertelemiştik. Burada da tüketici bir değer istediğinde iş yapıyoruz. Bu kez saklamamız gerekenler arasında döngünün hangi adımında kaldığımız da var. Örneği küçük tutmak için üretilen sayıların `int` aralığında kaldığını kabul edelim. Sıfır veya negatif adet verirsek döngüye hiç girmeyeceğiz.
 
-  auto coroutine_func(awaitable& aw) -> return_ignore
-  {
-    co_await aw;
-  }
-  .
-  .
-  .
-  .
-  .
-  .
-  .
-  .
-  </pre>
-</td>
-<td>
-  <pre land="cpp">
-  using namespace std::experimental;
-  using awaitable = suspend_always;
-  
-  auto coroutine_func(awaitable& aw) -> return_ignore
-  {
-    using promise_type = return_ignore::promise_type;
-    promise_type *p;
-    if (aw.await_ready() == false) {
-      auto coro_handle = coroutine_handle<promise_type>::from_promise(*p);
-      aw.await_suspend(coro_handle);
-      // ... return ...
+## Kendi `generator<T>` sınıfımızı yazalım
+
+`auto numbers = iota(10, 3);` satırından hemen sonrasına bakalım. Bizim tasarımımızda henüz tek bir sayı bile hesaplanmadı. Elimizde `numbers` nesnesi var. Peki ilk sayıyı istediğimizde kullanılacak olan 10 ve 3 nerede duruyor?
+
+Derleyici bu çağrı için bir *coroutine frame* oluşturuyor. Değer olarak verdiğimiz `first` ve `count` parametrelerinin kopyaları burada. Gövdeye girip ilk kez durakladığımızda, yaşamı duraklama noktasını aşan `offset` ile devam edilecek konum da bu durumun parçası. Bir parametreyi referansla alsaydık frame o referansı saklardı. Gösterdiği nesnenin ömrünü ayrıca bizim düşünmemiz gerekirdi. [C++20 coroutine tanımı ve parametrelerin ömrü](https://timsong-cpp.github.io/cppwp/n4861/dcl.fct.def.coroutine)
+
+Frame'in içinde bir de tipini bizim belirlediğimiz *promise* nesnesi bulunuyor. Derleyici bu örnekte `generator<T>::promise_type` tipini kullanır. Bir değer üretildiğinde ne yapacağımızı onun `yield_value` metoduna yazalım.
+
+```cpp
+std::suspend_always yield_value(T value)
+{
+    current.emplace(std::move(value));
+    return {};
+}
+```
+
+`co_yield first + offset` yazdığımızda bunun karşılığı `co_await promise.yield_value(first + offset)` olur. Önce sayıyı `current` içine yerleştiriyoruz. Döndürdüğümüz `std::suspend_always` burada duraklama istiyor. Artık tüketici, üreticiyi ilerletmeden `current` içindeki değeri okuyabilir. [C++20’de yield ifadesi](https://timsong-cpp.github.io/cppwp/n4861/expr.yield)
+
+Geriye bu frame'e dışarıdan nasıl erişeceğimiz kalıyor. `std::coroutine_handle<promise_type>` bize hem `promise()` üzerinden saklanan sayıya erişme hem de `resume()` ile yürütmeyi sürdürme imkânı veriyor. Handle kopyalanabilir ve sahiplik üstlenmez. Biz frame'in temizlenmesini `generator` sınıfına bırakacağız. Iterator ise aynı frame'i yalnızca dolaşmak için kullanacak.
+
+Bu parçaları yerlerine koyduğumuzda `for` döngüsündeki çağrı sırasını izleyebiliriz.
+
+1. **`iota(10, 3)`** çağrısında promise'in `get_return_object()` metodu, handle'ı taşıyan generator'ı oluşturur. Ardından `initial_suspend()` için `std::suspend_always` döndürdüğümüzden fonksiyonun gövdesine girmeden çağırana döneriz.
+2. **`begin()`** ilk kez çağrıldığında iterator, handle üzerinden `resume()` çağırır. Üretici ilk `co_yield` noktasına kadar çalışır. `*it` ile okuduğumuz 10, az önce `current` içine koyduğumuz sayıdır.
+3. **`++it`** aynı handle üzerinden tekrar `resume()` çağırır. İkinci sayıya geçmek için yeni bir `iota` çağrısına veya önceki sayıları tutan bir kaba ihtiyacımız yok. Bu iterator tek geçişlidir. İki kopyasını alıp birini ilerletirsek ikisi de aynı üreticinin o anki değerini görür.
+
+## Döngüden erken çıkarsak coroutine'e ne olur?
+
+Önce üç sayıyı da kullanalım. Son `++it` çağrısında `iota` içindeki döngü biter ve `co_return`, promise'in `return_void()` metodunu çağırır. Ardından `final_suspend()` ile son kez duraklarız. Bu noktada `handle.done()` doğru döner. Böylece iterator sona ulaştığını bilir ve bir daha `resume()` çağırmaz. Frame'i serbest bırakma işi, generator kapsamdan çıktığında onun yıkıcısındaki `destroy()` çağrısına aittir.
+
+Şimdi ilk turda `break` yazdığımızı düşünelim. Üretici hâlâ ilk `co_yield` noktasında. Tüketici döngüden çıkınca `++it` çağrısı atlanır. Aşağıdaki örnekte geçici generator'ın ömrü de döngüyle birlikte biter. Yıkıcı, duraklatılmış frame'i temizlerken o anda yaşayan yerel nesnelerin yıkıcıları çalışır. `co_yield` sonrasındaki kodu çalıştırmaya, hatta `co_return` satırına ulaşmaya gerek kalmaz. Generator'ı isimli bir değişkende tutsaydık temizliğin zamanını o değişkenin ömrü belirlerdi.
+
+Parçaları birleştirip iki durumu aynı program içinde deneyelim. `current` için `std::optional<T>` kullandım, böylece ilk değer üretilene kadar bir `T` nesnesi oluşturmak gerekmiyor. Üretici gövdesinde exception oluşursa `unhandled_exception()` onu saklıyor. Iterator, `resume()` çağrısından döner dönmez bu hatayı tüketiciye iletiyor.
+
+```cpp
+#include <coroutine>
+#include <exception>
+#include <iostream>
+#include <iterator>
+#include <optional>
+#include <utility>
+
+template <typename T>
+class generator {
+public:
+    struct promise_type;
+    using handle_type = std::coroutine_handle<promise_type>;
+
+    struct promise_type {
+        std::optional<T> current;
+        std::exception_ptr error;
+
+        promise_type() = default;
+
+        generator get_return_object()
+        {
+            return generator{handle_type::from_promise(*this)};
+        }
+
+        std::suspend_always initial_suspend() noexcept { return {}; }
+        std::suspend_always final_suspend() noexcept { return {}; }
+
+        std::suspend_always yield_value(T value)
+        {
+            current.emplace(std::move(value));
+            return {};
+        }
+
+        void return_void() noexcept {}
+        void unhandled_exception() noexcept { error = std::current_exception(); }
+
+        // Bu üreticide her ara duraklama bir değer sunmalı.
+        template <typename U>
+        void await_transform(U&&) = delete;
+    };
+
+    struct iterator {
+        handle_type handle;
+
+        const T& operator*() const { return *handle.promise().current; }
+
+        iterator& operator++()
+        {
+            handle.resume();
+            if (handle.promise().error) {
+                std::rethrow_exception(handle.promise().error);
+            }
+            return *this;
+        }
+
+        bool operator==(std::default_sentinel_t) const
+        {
+            return !handle || handle.done();
+        }
+    };
+
+    generator(const generator&) = delete;
+    generator(generator&& other) noexcept
+        : handle_(std::exchange(other.handle_, {})) {}
+
+    ~generator()
+    {
+        if (handle_) {
+            handle_.destroy();
+        }
     }
-  __suspend_point_n:
-    aw.await_resume();
-  }
-  </pre>
-</td>
-</tr>
-</table>
 
+    iterator begin()
+    {
+        iterator it{handle_};
+        if (handle_ && !handle_.done() && !handle_.promise().current) {
+            ++it;
+        }
+        return it;
+    }
 
+    std::default_sentinel_t end() const { return {}; }
 
-Bir fonksiyonun coroutine olarak kullanılması, fonksiyonda kullanılan coroutine operatörlerinin derleyiciler tarafından
-standartta tanımlanan kod parçalarının fonksiyona eklenmesiyle sağlanmaktadır. Duraklatma ve devam ettirme işlemleri
-için oluşturulan sınıflar ve özellikleri aşağıdaki kuralları sağlamak zorundadır:
+private:
+    explicit generator(handle_type handle) : handle_(handle) {}
+    handle_type handle_;
+};
 
-Bir fonksiyon coroutine olarak kullanılmak istendiğinde, fonksiyonun duraklatma / devam ettirme özelliklerine sahip
-olması için derleyiciler tarafından fonksiyonun kontrol edilmesi gerekmektedir. Derleyiciler, standart tarafından
-belirlenen kurallar çerçevesinde fonksiyon içerisine coroutine operatörlerinin kullanıldığı yerlere belirli kodlar
-eklerler. Bu sayede fonksiyon belirlenen noktalarda kendi state'ini kaybetmeden durdurulur ve devam ettirilebilir.  
+generator<int> iota(int first, int count)
+{
+    for (int offset = 0; offset < count; ++offset) {
+        co_yield first + offset;
+    }
+    co_return;
+}
 
-Coroutine fonksiyonların durdurulduklarında, sonradan devam ettirilene kadar döngülerini sonlandırmaları gerekmektedir;
-döngünün sonlandırıldığı noktada geriye döndürülen sınıf, fonksiyonun en son nerede kaldığını hatırlayan ve sonrasında
-kaldığı yerden devam etmesini sağlayan bir yapıda olması için bu sınıfların sahip olması gereken özellikler:
+int main()
+{
+    for (int n : iota(10, 3)) {
+        std::cout << n << '\n';
+    }
 
-* fonksiyonun duraklatılması ve devam ettirilmesi için kullanılan **awaitable** olarak adlandırılan, derleyiciler
-tarafından kullanılan sınıfları
+    for (int n : iota(20, 3)) {
+        std::cout << n << '\n';
+        break;
+    }
+}
+```
 
-* `promise_type` tipinde  barından bir dönüş tutucusuna sahip olmalıdır. Coroutine'ler bu
-  obje üzerinden dönüş değerini veya oluşan hataları bildirirler
+```text
+10
+11
+12
+20
+```
 
-* 
+Örneği `generator.cpp` olarak kaydedip `c++ -std=c++20 generator.cpp -o generator` komutuyla derleyebilirsiniz. İkinci döngüde 20 ekrana yazıldıktan sonra doğrudan çıkıldığı için 21 hiç hesaplanmadı. Bir ayrıntıya daha dikkat edelim. `*it` promise'in sakladığı nesneye referans veriyor. Elimizdeki değerle bir sonraki adımda da çalışacaksak, örnekteki `int n` gibi bir kopyasını almalıyız. Her ilerlemede aynı `current` alanına yeni bir nesne yerleştiriyoruz.
 
+Bu küçük sınıfı range tabanlı `for` ile kullanmak üzere yazdım. Iterator her `resume()` sonrasında ya yeni bir değer ya da dizinin sonunu görmeyi bekliyor. Bu yüzden promise'te `await_transform` metodunu silerek gövdede ayrıca `co_await` yazılmasını engelledim. `co_yield` ile başlangıç ve bitiş duraklamaları için dilin oluşturduğu beklemeler bu metottan geçmez. Socket örneğinde ise tam da böyle bir ara duraklamaya ihtiyacımız var. [C++20 await kuralları](https://timsong-cpp.github.io/cppwp/n4861/expr.await)
 
+## `co_await` ile socket örneğine geri dönelim
 
+Generator'da bir sonraki adımı tüketici istiyordu. Socket'ten okurken devam etme zamanını ne belirleyecek? Bağlantı kurulur kurulmaz sunucu veri göndermek zorunda değil. İstemcimiz okumayı başlatsın, ancak gönderilecek bayt sayısını yalnızca okuma tamamlandığında öğrensin.
 
-Execution
-Each coroutine is associated with
+Aşağıdaki Boost.Asio istemcisi, yerel makinede 9000 portunu dinleyen ve bağlantıyı kabul ettikten sonra veri gönderen bir sunucuyla çalışır. İlk okumada aldığı baytları geri yazar ve kapanır. TCP'de bir okuma, karşı tarafın gönderdiği mesajın yalnızca bir kısmını getirebilir.
 
-* the promise object, manipulated from inside the coroutine. The coroutine submits its result or exceptionthrough this object.
+```cpp
+#include <array>
+#include <exception>
+#include <iostream>
+#include <boost/asio.hpp>
 
-* the coroutine handle, manipulated from outside the coroutine. This is a non-owning handle used to resumeexecution of the coroutine or to destroy the coroutine frame.
+namespace asio = boost::asio;
+using tcp = asio::ip::tcp;
 
-* the coroutine state, which is an internal, heap-allocated (unless the allocation is optimized out), object thatcontains
-  * the promise object
-  * the parameters (all copied by value)
-  * some representation of the current suspension point, so that resume knows where to continue anddestroy knows what local variables were in scope
-  * local variables and temporaries whose lifetime spans the current suspension point
+asio::awaitable<void> echo_once(tcp::endpoint peer)
+{
+    tcp::socket socket(co_await asio::this_coro::executor);
+    co_await socket.async_connect(peer, asio::use_awaitable);       // (1)
 
+    std::array<char, 1024> packet;
+    auto size = co_await socket.async_read_some(                    // (2)
+        asio::buffer(packet), asio::use_awaitable);
 
+    co_await asio::async_write(socket, asio::buffer(packet, size),  // (3)
+                               asio::use_awaitable);
+}
 
-[wiki-imperative]: wikipedia.com/prg_lng
-[wiki-co-multitasking]: wikipedia.com/prg_lng
-[boost-asio-async-echo-example]: https://www.boost.org/doc/libs/1_75_0/doc/html/boost_asio/example/cpp11/echo/async_tcp_echo_server.cpp
+int main()
+{
+    asio::io_context io;
+    tcp::endpoint peer{asio::ip::address_v4::loopback(), 9000};
+    auto finished = asio::co_spawn(io, echo_once(peer), asio::use_future);
+    io.run();
+    try {
+        finished.get();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
+```
 
-[^1]: Definition of Coroutines: Lewis Baker - https://lewissbaker.github.io/
+Bu akışı denemek için ayrı bir terminalde `nc -l 9000` ile bir dinleyici başlatabilirsiniz. İstemciyi çalıştırdıktan sonra dinleyiciye bir satır yazıp Enter’a bastığınızda istemcinin geri gönderdiği baytları aynı terminalde görürsünüz.
 
----
+**(1)** Bağlantının kurulması ile **(2)** ilk okumanın başlaması arasındaki ilişkiyi artık doğrudan iki satırın sırası anlatıyor. `async_read_some` için verdiğimiz `use_awaitable`, işlemin sonucunu `co_await` ile alabilmemizi sağlıyor. Okuma tamamlandığında `size` kaç bayt geldiğini içeriyor. **(3)** Böylece tamponun sadece dolu kısmını gönderiyoruz. Yazma tamamlanana kadar `packet` hayatta kalıyor, çünkü bu noktada hâlâ aynı coroutine'in kapsamındayız. Bağlantı, okuma veya yazma başarısız olursa Asio hatayı exception olarak iletiyor. `co_spawn` için seçtiğimiz `use_future` sayesinde bu hata `main` içindeki `finished.get()` çağrısına ulaşıyor. [Boost.Asio’da C++20 coroutine desteği](https://www.boost.org/doc/libs/latest/doc/html/boost_asio/overview/composition/cpp20_coroutines.html)
 
-### Kaynaklar
+Burada iki ayrı tipi ayırmak faydalı. `echo_once` çağrısının dönüş tipi `asio::awaitable<void>`. Fonksiyonun içinde **beklediğimiz** okuma işlemi ise bize bir bayt sayısı veriyor. Kendi `iota` örneğimizde çağırana dönen `generator<int>` üzerinde yalnızca dolaşmayı tanımlamıştık. Bir coroutine'in dönüş nesnesine hangi işlemleri sunacağımızı, onu çağıran kodun ihtiyacı belirliyor.
 
-1. Definition of Coroutines: Lewis Baker - https://lewissbaker.github.io/
-2. Exploring MSVC Coroutine - luncliff.github.io
-3. Exploring the C++ Coroutine - Approach, Compiler, and Issues
-4. Coroutines (C++20) - en.cppreference.com/asdasd
+Son olarak okuma satırına bu kez dili uygulayan taraftan bakalım. Derleyicinin bir `co_await` ifadesi için kullandığı nesneye *awaiter* diyoruz. Başlangıçta gördüğümüz “hazır mı, bekleyecek miyiz?” sorusunun karşılığı bu nesnenin üç metodunda bulunuyor. [C++20 await ifadesinin çalışma sırası](https://timsong-cpp.github.io/cppwp/n4861/expr.await)
 
+| Çağrı | Okuma örneğinde ne ifade ediyor? |
+| --- | --- |
+| `await_ready()` | Awaiter sonucu hemen sunabiliyorsa `true` döner. Bu durumda doğrudan `await_resume()` çağrılır. |
+| `await_suspend(handle)` | Sonuç hazır değilse coroutine duraklatılır ve handle bu metoda verilir. Bir I/O awaiter'ı, işlem tamamlandığında coroutine'in devam etmesini burada düzenleyebilir. |
+| `await_resume()` | Hemen hazır olan veya beklemesi tamamlanan işlemin sonucunu verir. Okuma ifadesinden aldığımız bayt sayısı burada tüketiciye ulaşır. |
 
+Bu tablo dilin sunduğu seçimleri gösteriyor. Socket tamponunda veri bulunması, Asio'nun tamamlanma bildirimini aynı satırda teslim edeceği anlamına gelmez. Örneğimizde I/O işlemlerini ilerleten `io.run()` çağrısıdır. Okuma beklerken aynı thread başka bir hazır işi çalıştırabilir. O anda hazır iş yoksa event loop yeni bir olay bekleyebilir.
+
+Başta bağlantı kurma, okuma ve yazma adımlarını tek fonksiyonda görmek istiyorduk. `echo_once` içinde her ara değeri kullanacağımız yerde tanımlayabildik. İlk örnekte iterator'ın `++` işlemiyle yaptığımız işi burada, okuma tamamlandığında Asio üstleniyor. Böylece başlangıçtaki soruya da dönebiliriz. Sunucudan henüz veri gelmediyse `echo_once` okuma satırında bekliyor. Aynı thread o sırada başka bir bağlantıyı işleyebiliyor. Bizim geri yazma satırımıza ise ancak kaç bayt okuduğumuz belli olduğunda sıra geliyor.
