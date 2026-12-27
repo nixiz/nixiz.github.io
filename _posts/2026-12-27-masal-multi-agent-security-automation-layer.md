@@ -14,7 +14,7 @@ tags: [Python, yazılım, LLM, smolagents, agentic-ai, homelab, network-security
 
 Evdeki televizyonunuz Git repolarınızı tuttuğunuz sunucuya bağlanmaya çalışsa haberiniz olur muydu?
 
-Sanırım “Televizyonun Git sunucusuyla ne işi var?” diye düşünenleriniz kadar, “Senin evde Git sunucusuyla ne işin var?” diye düşünenleriniz de olacaktır. :)
+Sanırım “Televizyonun Git sunucusuyla ne işi var?” diye düşünenleriniz kadar, “Senin evde Git sunucusuyla ne işin var?” diye düşünenleriniz de olacaktır.
 
 Git repolarımı tuttuğum Gitea, evde kurduğum homelab’de çalıştırdığım servislerden sadece bir tanesi. Günlük olarak kullandığım bu servislerin birçoğunu evin dışındayken de kullanabilmek için internete açıyorum. Her ne kadar bu işi Cloudflare üzerinden yapıyor olsam da bir süredir aklımı kurcalayan bir soru vardı: **Dışarıya açtığım uygulamalardan bir tanesi hacklenmiş olsa bunu nasıl anlayabilirim?**
 
